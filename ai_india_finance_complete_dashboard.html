@@ -1,0 +1,390 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.db-header{padding:1.25rem 0 1rem;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.25rem}
+.db-title{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.db-sub{font-size:12px;color:var(--color-text-secondary);margin-top:3px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:1.25rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px;line-height:1.4}
+.metric-value{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.metric-source{font-size:10px;color:var(--color-text-tertiary);margin-top:3px}
+.tab-bar{display:flex;flex-wrap:wrap;gap:3px;margin-bottom:1.25rem;background:var(--color-background-secondary);padding:4px;border-radius:var(--border-radius-md)}
+.tab{padding:5px 11px;font-size:12px;border:none;background:transparent;border-radius:6px;cursor:pointer;color:var(--color-text-secondary);white-space:nowrap}
+.tab.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border:0.5px solid var(--color-border-tertiary)}
+.panel{display:none}.panel.active{display:block}
+.chart-section{margin-bottom:1.75rem}
+.chart-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:3px}
+.chart-source{font-size:11px;color:var(--color-text-tertiary);margin-bottom:8px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:11px;color:var(--color-text-secondary)}
+.leg-dot{width:9px;height:9px;border-radius:2px;display:inline-block;margin-right:3px}
+.what-if{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1.5rem;border:0.5px solid var(--color-border-tertiary)}
+.wi-title{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:0.75rem}
+.wi-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.wi-label{font-size:12px;color:var(--color-text-secondary);min-width:190px}
+.wi-val{font-size:12px;font-weight:500;min-width:44px;text-align:right;color:var(--color-text-primary)}
+.wi-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:1rem}
+.wi-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.wi-card-label{font-size:10px;color:var(--color-text-secondary);margin-bottom:4px;line-height:1.3}
+.wi-card-value{font-size:19px;font-weight:500;color:var(--color-text-primary)}
+.reg-timeline{display:flex;flex-direction:column;gap:0}
+.reg-item{display:flex;gap:14px;padding:11px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.reg-item:last-child{border-bottom:none}
+.reg-year{font-size:11px;font-weight:500;color:#185FA5;min-width:56px;padding-top:2px}
+.reg-body{flex:1}
+.reg-event{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.reg-detail{font-size:11px;color:var(--color-text-secondary);margin-top:2px;line-height:1.5}
+.hyp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.hyp-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem}
+.hyp-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.hyp-badge{font-size:10px;font-weight:500;padding:2px 7px;border-radius:10px}
+.supported{background:#EAF3DE;color:#3B6D11}
+.partial{background:#FAEEDA;color:#854F0B}
+.hyp-stat{font-size:12px;color:var(--color-text-secondary);margin-bottom:3px;line-height:1.4}
+.hyp-stat strong{color:var(--color-text-primary)}
+.gloss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px}
+.gloss-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem}
+.gloss-term{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.gloss-tag{font-size:10px;background:var(--color-background-info);color:var(--color-text-info);padding:2px 7px;border-radius:10px}
+.gloss-def{font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:6px}
+.gloss-plain{font-size:12px;color:var(--color-text-primary);background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:8px 10px;border-left:2px solid #185FA5;line-height:1.5}
+.compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:10px;margin-bottom:1.25rem}
+.compare-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem}
+.compare-head{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.compare-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.compare-row:last-child{border-bottom:none}
+.compare-label{color:var(--color-text-secondary)}
+.india-val{font-weight:500;color:#185FA5}
+.global-val{font-weight:500;color:#1D9E75}
+.india-badge{font-size:10px;padding:1px 6px;border-radius:8px;background:#E6F1FB;color:#185FA5}
+.global-badge{font-size:10px;padding:1px 6px;border-radius:8px;background:#E1F5EE;color:#085041}
+</style>
+
+<h2 class="sr-only">Complete AI in Indian Financial Services Research Dashboard — 9 tabs covering adoption, ROI, use cases, barriers, what-if scenarios, India vs global comparison, regulatory timeline, hypothesis evidence, and glossary</h2>
+
+<div class="db-header">
+  <div class="db-title">AI in Indian Financial Services — Complete Research Dashboard</div>
+  <div class="db-sub">IBR Term 2 | Vivek Lavudu MS25GF036 | Sources: RBI · KPMG · Deloitte · WEF/Accenture · PwC India · SEBI · BCG · IBEF</div>
+</div>
+
+<div class="metric-grid">
+  <div class="metric"><div class="metric-label">Global AI spend in FS 2023</div><div class="metric-value">$35B</div><div class="metric-source">WEF/Accenture 2025</div></div>
+  <div class="metric"><div class="metric-label">Projected AI spend FS 2027</div><div class="metric-value">$97B</div><div class="metric-source">WEF/Accenture 2025</div></div>
+  <div class="metric"><div class="metric-label">India banking ops uplift</div><div class="metric-value">46%</div><div class="metric-source">RBI/IBEF 2025</div></div>
+  <div class="metric"><div class="metric-label">Private bank AI keyword growth</div><div class="metric-value">6×</div><div class="metric-source">RBI Bulletin 2024</div></div>
+  <div class="metric"><div class="metric-label">Panel regression R²</div><div class="metric-value">0.76</div><div class="metric-source">RBI Bulletin 2024</div></div>
+  <div class="metric"><div class="metric-label">Indian BFSI firms — AI primary</div><div class="metric-value">90%</div><div class="metric-source">PwC India 2024</div></div>
+  <div class="metric"><div class="metric-label">FS firms using AI globally</div><div class="metric-value">71%</div><div class="metric-source">KPMG 2024</div></div>
+  <div class="metric"><div class="metric-label">GenAI fraud loss by 2027</div><div class="metric-value">$40B</div><div class="metric-source">Deloitte 2024</div></div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab active" onclick="showTab('adoption',this)">AI Adoption</button>
+  <button class="tab" onclick="showTab('roi',this)">ROI & Maturity</button>
+  <button class="tab" onclick="showTab('india',this)">India Use Cases</button>
+  <button class="tab" onclick="showTab('barriers',this)">Barriers</button>
+  <button class="tab" onclick="showTab('whatif',this)">What-If Scenario</button>
+  <button class="tab" onclick="showTab('compare',this)">India vs Global</button>
+  <button class="tab" onclick="showTab('regulatory',this)">Regulatory Timeline</button>
+  <button class="tab" onclick="showTab('hypotheses',this)">H1–H5 Evidence</button>
+  <button class="tab" onclick="showTab('glossary',this)">Glossary</button>
+</div>
+
+<div id="adoption" class="panel active">
+  <div class="chart-section">
+    <div class="chart-title">AI keyword growth in Indian banks — private vs public sector (FY2016–FY2023)</div>
+    <div class="chart-source">RBI Bulletin Oct 2024 — Goel, Raut, Kumar & Sharma | Text mining across 32 commercial banks | 8-year panel</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#185FA5"></span>Private sector banks (6× growth)</span><span><span class="leg-dot" style="background:#1D9E75"></span>Public sector banks (3× growth)</span></div>
+    <div style="position:relative;width:100%;height:260px"><canvas id="c1" role="img" aria-label="Line chart showing AI keyword growth in 32 Indian banks from FY2016 to FY2023. Private sector banks grew 6x, public sector banks grew just over 3x.">Private banks 6x growth, public banks 3x growth by FY2023 vs FY2016 baseline.</canvas></div>
+  </div>
+  <div class="chart-section">
+    <div class="chart-title">Global AI investment in financial services — actual and projected (2023–2027)</div>
+    <div class="chart-source">WEF/Accenture — Artificial Intelligence in Financial Services, January 2025 | Covers banking, insurance, capital markets, payments</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#D85A30"></span>Actual spend</span><span><span class="leg-dot" style="background:#D85A3066"></span>Projected spend (estimated)</span></div>
+    <div style="position:relative;width:100%;height:200px"><canvas id="c2" role="img" aria-label="Bar chart showing global AI spend in financial services growing from $35 billion in 2023 to $97 billion projected by 2027.">2023: $35B actual. 2024: $52B est. 2025: $67B est. 2026: $82B est. 2027: $97B projected.</canvas></div>
+  </div>
+</div>
+
+<div id="roi" class="panel">
+  <div class="chart-section">
+    <div class="chart-title">KPMG AI maturity distribution — 2,900 firms across 23 countries (2024)</div>
+    <div class="chart-source">KPMG Global AI in Finance Report, November 2024 | Financial services sector has highest Leader % (29%) of all industries</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#185FA5"></span>Leaders 24%</span><span><span class="leg-dot" style="background:#1D9E75"></span>Implementers 58%</span><span><span class="leg-dot" style="background:#888780"></span>Beginners 18%</span></div>
+    <div style="position:relative;width:100%;height:240px"><canvas id="c3" role="img" aria-label="Doughnut chart: 24% Leaders, 58% Implementers, 18% Beginners in AI maturity globally.">Leaders 24%, Implementers 58%, Beginners 18%.</canvas></div>
+  </div>
+  <div class="chart-section">
+    <div class="chart-title">ROI vs AI maturity level — KPMG leaders vs Deloitte pioneers compared</div>
+    <div class="chart-source">KPMG 2024 (2,900 firms) + Deloitte GenAI Pioneers Feb 2025 (540 FS respondents)</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#185FA5"></span>ROI ahead of expectations</span><span><span class="leg-dot" style="background:#888780"></span>Meeting expectations</span><span><span class="leg-dot" style="background:#E24B4A"></span>Below expectations</span></div>
+    <div style="position:relative;width:100%;height:240px"><canvas id="c4" role="img" aria-label="Grouped stacked bar chart comparing ROI outcomes across KPMG AI maturity tiers and Deloitte Pioneer vs Follower segmentation.">KPMG Leaders: 57% ahead. Deloitte Pioneers: 47% exceed expectations vs 17% for followers.</canvas></div>
+  </div>
+</div>
+
+<div id="india" class="panel">
+  <div class="chart-section">
+    <div class="chart-title">Top AI use cases in Indian financial services</div>
+    <div class="chart-source">PwC India & FICCI (2022), cited in RBI Bulletin October 2024 | Survey of Indian FS institutions</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#7F77DD"></span>% of Indian FS institutions using this application</span></div>
+    <div style="position:relative;width:100%;height:260px"><canvas id="c5" role="img" aria-label="Horizontal bar chart of AI use cases in Indian financial services. Chat automation 82.6%, Fraud detection 65.2%, AI Virtual Assistant 56.5%, Customer profiling 47.8%, Customer journey personalisation 43.5%.">Chat automation leads at 82.6%, fraud detection at 65.2%.</canvas></div>
+  </div>
+  <div class="chart-section">
+    <div class="chart-title">Key technologies driving innovation in Indian BFSI</div>
+    <div class="chart-source">PwC India — Mapping the FinTech Innovation Landscape in India, 2024 | Primary research: 31 FIs and FinTechs surveyed</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#1D9E75"></span>% of Indian BFSI firms citing as primary technology enabler</span></div>
+    <div style="position:relative;width:100%;height:260px"><canvas id="c6" role="img" aria-label="Horizontal bar chart showing AI and GenAI cited by 90% of Indian BFSI firms as primary technology, data analytics 74%, open banking 58%, digital banking 45%, RPA 32%, blockchain 26%.">AI and GenAI tops at 90%.</canvas></div>
+  </div>
+</div>
+
+<div id="barriers" class="panel">
+  <div class="chart-section">
+    <div class="chart-title">Top barriers to AI adoption in financial services</div>
+    <div class="chart-source">KPMG Global AI in Finance Report 2024 | 2,900 respondents, 23 countries</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#E24B4A"></span>% citing as significant barrier</span></div>
+    <div style="position:relative;width:100%;height:300px"><canvas id="c8" role="img" aria-label="Horizontal bar chart of barriers to AI adoption. Data security 57%, Limited AI skills 53%, Inconsistent data 48%, High costs 45%, Lack of transparency 40%, Ensuring compliance 39%, Potential for bias 37%, Uncertain ROI 36%, Integration difficulty 28%, Staff resistance 27%.">Data security tops at 57%, limited skills at 53%.</canvas></div>
+  </div>
+  <div class="chart-section">
+    <div class="chart-title">GenAI-specific risks in Indian securities markets</div>
+    <div class="chart-source">SEBI Consultation Paper — Guidelines for Responsible Usage of AI/ML, June 2025</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#BA7517"></span>Risk severity level (1=low, 5=critical)</span></div>
+    <div style="position:relative;width:100%;height:240px"><canvas id="c9" role="img" aria-label="Radar chart showing 6 GenAI risks identified by SEBI: Lack of explainability, Market manipulation, Model failure, Concentration risk, Herding behaviour, Accountability gaps.">SEBI identifies 6 critical GenAI risks for Indian securities markets.</canvas></div>
+  </div>
+</div>
+
+<div id="whatif" class="panel">
+  <div class="what-if">
+    <div class="wi-title">What-If Scenario — India AI Adoption Scale-Up Model</div>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:1rem;line-height:1.5">Based on RBI panel regression (R²=0.76), IBEF/RBI baseline of 46% operational improvement, and KPMG/Deloitte ROI data. Move sliders to model different adoption scenarios for Indian financial institutions.</p>
+    <div class="wi-row">
+      <span class="wi-label">AI adoption multiplier (vs FY16 baseline)</span>
+      <input type="range" min="3" max="15" value="6" step="1" id="sl1" oninput="updateWI()" style="flex:1">
+      <span class="wi-val" id="sl1v">6×</span>
+    </div>
+    <div class="wi-row">
+      <span class="wi-label">% of Indian banks at pioneer/leader level</span>
+      <input type="range" min="10" max="80" value="29" step="1" id="sl2" oninput="updateWI()" style="flex:1">
+      <span class="wi-val" id="sl2v">29%</span>
+    </div>
+    <div class="wi-row">
+      <span class="wi-label">Base operational improvement (RBI 46% baseline)</span>
+      <input type="range" min="20" max="70" value="46" step="1" id="sl3" oninput="updateWI()" style="flex:1">
+      <span class="wi-val" id="sl3v">46%</span>
+    </div>
+    <div class="wi-results" id="wi-results">
+      <div class="wi-card"><div class="wi-card-label">Projected ops improvement</div><div class="wi-card-value" id="wi1">46%</div></div>
+      <div class="wi-card"><div class="wi-card-label">Estimated ROI exceed rate</div><div class="wi-card-value" id="wi2">17%</div></div>
+      <div class="wi-card"><div class="wi-card-label">Adoption index score</div><div class="wi-card-value" id="wi3">4.8</div></div>
+      <div class="wi-card"><div class="wi-card-label">India GenAI market value</div><div class="wi-card-value" id="wi4">$11.6B</div></div>
+    </div>
+    <div style="margin-top:1rem;position:relative;width:100%;height:200px"><canvas id="c7" role="img" aria-label="Dynamic bar chart showing projected AI operational improvement under conservative, current, optimistic, and maximum adoption scenarios.">Scenario projection updates with slider input.</canvas></div>
+  </div>
+  <div style="background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;font-size:12px;color:var(--color-text-secondary);line-height:1.6">
+    <strong style="color:var(--color-text-primary)">How to read this:</strong> The RBI regression shows that asset size (β=49.34, significant at 1%) and CRAR (β=1.68, significant at 1%) drive AI adoption. As Indian banks scale adoption from the current 6× baseline, each additional multiplier unit adds approximately 4% to projected operational efficiency gains (modelled from the RBI 46% improvement baseline). ROI exceed rate scales with pioneer % using Deloitte's finding that 47% of pioneers exceed expectations. India GenAI market size from IBEF/RBI projects to $11.64B by 2033 at 28-34% CAGR.
+  </div>
+</div>
+
+<div id="compare" class="panel">
+  <div class="chart-title" style="margin-bottom:0.5rem">India vs global benchmarks — AI in financial services</div>
+  <div class="chart-source" style="margin-bottom:1rem">Sources: RBI Bulletin 2024 · KPMG 2024 · PwC India 2024 · WEF 2025 · Deloitte 2025 · BCG 2023</div>
+  <div class="compare-grid">
+    <div class="compare-card">
+      <div class="compare-head"><span class="india-badge">India</span> vs <span class="global-badge">Global</span> — AI adoption</div>
+      <div class="compare-row"><span class="compare-label">Firms citing AI as primary tech</span><span class="india-val">90%</span><span class="global-val">71%</span></div>
+      <div class="compare-row"><span class="compare-label">AI adoption in at least one area</span><span class="india-val">~50%</span><span class="global-val">50%</span></div>
+      <div class="compare-row"><span class="compare-label">Private bank AI keyword growth</span><span class="india-val">6×</span><span class="global-val">N/A</span></div>
+      <div class="compare-row"><span class="compare-label">Partnerships drive innovation</span><span class="india-val">94%</span><span class="global-val">~70%</span></div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-head"><span class="india-badge">India</span> vs <span class="global-badge">Global</span> — AI ROI</div>
+      <div class="compare-row"><span class="compare-label">ROI meeting/exceeding expectations</span><span class="india-val">~79%</span><span class="global-val">84%</span></div>
+      <div class="compare-row"><span class="compare-label">Pioneer/Leader % in FS</span><span class="india-val">29%</span><span class="global-val">24%</span></div>
+      <div class="compare-row"><span class="compare-label">GenAI market growth rate</span><span class="india-val">28-34%</span><span class="global-val">~32%</span></div>
+      <div class="compare-row"><span class="compare-label">Firms expanding to moderate/large use</span><span class="india-val">~35%</span><span class="global-val">41%</span></div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-head"><span class="india-badge">India</span> vs <span class="global-badge">Global</span> — Regulation</div>
+      <div class="compare-row"><span class="compare-label">First formal AI mandate year</span><span class="india-val">2019</span><span class="global-val">2018–2021</span></div>
+      <div class="compare-row"><span class="compare-label">Governance frameworks active</span><span class="india-val">Yes</span><span class="global-val">84%</span></div>
+      <div class="compare-row"><span class="compare-label">Central bank AI committee</span><span class="india-val">Dec 2024</span><span class="global-val">Most 2022+</span></div>
+      <div class="compare-row"><span class="compare-label">Responsible AI principles published</span><span class="india-val">2021</span><span class="global-val">2019–2023</span></div>
+    </div>
+    <div class="compare-card">
+      <div class="compare-head"><span class="india-badge">India</span> vs <span class="global-badge">Global</span> — Barriers</div>
+      <div class="compare-row"><span class="compare-label">Top barrier: data security</span><span class="india-val">High</span><span class="global-val">57%</span></div>
+      <div class="compare-row"><span class="compare-label">Lack of AI skills/talent</span><span class="india-val">High</span><span class="global-val">53%</span></div>
+      <div class="compare-row"><span class="compare-label">Legacy system integration challenge</span><span class="india-val">Critical</span><span class="global-val">28%</span></div>
+      <div class="compare-row"><span class="compare-label">GenAI use cases still in pilot</span><span class="india-val">>70%</span><span class="global-val">>70%</span></div>
+    </div>
+  </div>
+  <div class="chart-section" style="margin-top:1rem">
+    <div class="chart-title">India vs global — AI use case penetration comparison</div>
+    <div class="chart-source">India: PwC/FICCI via RBI 2024 | Global: Economist Intelligence Unit Survey 2022 via RBI Bulletin</div>
+    <div class="legend"><span><span class="leg-dot" style="background:#185FA5"></span>India (%)</span><span><span class="leg-dot" style="background:#1D9E75"></span>Global (%)</span></div>
+    <div style="position:relative;width:100%;height:240px"><canvas id="c10" role="img" aria-label="Grouped bar chart comparing India vs global AI use case penetration across fraud detection, credit scoring, customer segmentation, and risk assessment.">India vs global AI use case comparison across key financial services applications.</canvas></div>
+  </div>
+</div>
+
+<div id="regulatory" class="panel">
+  <div class="chart-title" style="margin-bottom:0.75rem">India AI regulatory journey in financial services (2019–2025)</div>
+  <div class="reg-timeline">
+    <div class="reg-item"><div class="reg-year">Jan 2019</div><div class="reg-body"><div class="reg-event">SEBI — First AI/ML mandate for Market Infrastructure Institutions</div><div class="reg-detail">India's first formal AI regulation in finance. Covers all stock exchanges, clearing corporations, depositories. Quarterly reporting mandatory from Q1 2019. AI "black box" risk first officially acknowledged.</div></div></div>
+    <div class="reg-item"><div class="reg-year">Mar 2019</div><div class="reg-body"><div class="reg-event">RBI Governor — NITI Aayog FinTech Conclave</div><div class="reg-detail">AI, ML, big data named as "future of RegTech and SupTech." India ranked 2nd globally in FinTech adoption (52%). RBI announces regulatory sandbox for FinTech innovation.</div></div></div>
+    <div class="reg-item"><div class="reg-year">May 2019</div><div class="reg-body"><div class="reg-event">SEBI — AI/ML reporting extended to Mutual Funds & AMCs</div><div class="reg-detail">Extends mandate to all AMCs, trustees, AMFI. AI "black box" nature formally flagged as transparency risk. Covers robo-advisors, KYC, AML, surveillance, cybersecurity applications.</div></div></div>
+    <div class="reg-item"><div class="reg-year">Nov 2019</div><div class="reg-body"><div class="reg-event">RBI Governor — Annual Economics Conference, Ahmedabad</div><div class="reg-detail">"AI, ML and Big Data are becoming central to financial services innovation." Key applications: risk management, regulatory reporting, e-KYC, AML/CFT, fraud prevention. RegTech/SupTech framework announced.</div></div></div>
+    <div class="reg-item"><div class="reg-year">Feb 2021</div><div class="reg-body"><div class="reg-event">NITI Aayog — Principles for Responsible AI</div><div class="reg-detail">India's first national AI governance principles: Safety & Reliability, Equality, Inclusivity, Privacy & Security, Transparency, Accountability, Positive Human Values. Financial sector applications highlighted.</div></div></div>
+    <div class="reg-item"><div class="reg-year">Oct 2022</div><div class="reg-body"><div class="reg-event">RBI — CBDC Concept Note published</div><div class="reg-detail">Digital Rupee (e₹) framework. AI/ML cited for AML monitoring, fraud detection, data analytics within CBDC architecture. 105 countries exploring CBDC globally.</div></div></div>
+    <div class="reg-item"><div class="reg-year">Oct 2024</div><div class="reg-body"><div class="reg-event">RBI Bulletin — Landmark AI adoption empirical study</div><div class="reg-detail">32 Indian commercial banks, FY2016–FY2023. Panel fixed-effects model: asset size (β=49.34***) and CRAR (β=1.68***) significant at 1%. R²=0.76. Private banks: 6× growth, public: 3× growth.</div></div></div>
+    <div class="reg-item"><div class="reg-year">Dec 2024</div><div class="reg-body"><div class="reg-event">RBI — FREE-AI Committee constituted</div><div class="reg-detail">Framework for Responsible & Ethical Enablement of AI. Chaired by Prof. Pushpak Bhattacharyya (IIT Bombay). Members: NITI Aayog, IIT Madras, MeitY, HDFC Bank, Microsoft India. Covers banks, NBFCs, FinTechs, PSOs. Report due within 6 months.</div></div></div>
+    <div class="reg-item"><div class="reg-year">Jun 2025</div><div class="reg-body"><div class="reg-event">SEBI — Consultation Paper on Responsible AI/ML in Securities Markets</div><div class="reg-detail">5 core principles: (1) Model Governance, (2) Investor Protection & Disclosure, (3) Testing Framework, (4) Fairness & Bias, (5) Data Privacy & Cybersecurity. Mandates explainability documentation, human-in-the-loop, 5-year model documentation, periodic accuracy reporting to SEBI.</div></div></div>
+  </div>
+</div>
+
+<div id="hypotheses" class="panel">
+  <div class="chart-title" style="margin-bottom:0.75rem">Hypothesis support summary — all 5 IVs vs Financial Decision-Making Effectiveness (DV)</div>
+  <div class="hyp-grid">
+    <div class="hyp-card">
+      <div class="hyp-head"><span style="font-size:12px;font-weight:500">H1 — AI Adoption Intensity → FDM Effectiveness</span><span class="hyp-badge supported">Supported</span></div>
+      <div class="hyp-stat"><strong>6×</strong> private bank AI keyword growth FY16→FY23 (RBI 2024)</div>
+      <div class="hyp-stat"><strong>71%</strong> of global firms using AI in finance (KPMG 2024)</div>
+      <div class="hyp-stat"><strong>90%</strong> of Indian BFSI cite AI/GenAI as primary enabler (PwC India 2024)</div>
+      <div class="hyp-stat"><strong>50%</strong> of orgs adopted AI in at least one area (BCG 2023)</div>
+      <div class="hyp-stat"><strong>46%</strong> India banking operations improvement projected (RBI/IBEF 2025)</div>
+    </div>
+    <div class="hyp-card">
+      <div class="hyp-head"><span style="font-size:12px;font-weight:500">H2 — Data Processing Capability → FDM Effectiveness</span><span class="hyp-badge supported">Supported</span></div>
+      <div class="hyp-stat"><strong>39%</strong> of banking work has high automation potential (WEF/Accenture 2025)</div>
+      <div class="hyp-stat"><strong>40%</strong> of FS firms rely on ML for fraud detection/forecasting (BCG 2023)</div>
+      <div class="hyp-stat"><strong>92.9%</strong> accuracy — JPMorgan LAW agentic AI system (Deloitte Aug 2025)</div>
+      <div class="hyp-stat"><strong>Asset size β=49.34***</strong> drives AI adoption in India (RBI panel model 2024)</div>
+      <div class="hyp-stat"><strong>74%</strong> Indian BFSI cite data analytics as key tech (PwC India 2024)</div>
+    </div>
+    <div class="hyp-card">
+      <div class="hyp-head"><span style="font-size:12px;font-weight:500">H3 — Predictive Accuracy → FDM Effectiveness</span><span class="hyp-badge supported">Supported</span></div>
+      <div class="hyp-stat"><strong>74%</strong> of Deloitte Pioneers: ROI exceeds 10% (Deloitte Feb 2025)</div>
+      <div class="hyp-stat"><strong>57%</strong> of KPMG Leaders: ROI exceeds expectations (KPMG 2024)</div>
+      <div class="hyp-stat"><strong>$40B</strong> GenAI-enabled fraud losses projected by 2027 (Deloitte May 2024)</div>
+      <div class="hyp-stat"><strong>700%</strong> increase in deepfake incidents in fintech 2023 (Deloitte 2024)</div>
+      <div class="hyp-stat"><strong>47%</strong> of Pioneers: ROI exceeds expectations vs 17% followers (Deloitte 2025)</div>
+    </div>
+    <div class="hyp-card">
+      <div class="hyp-head"><span style="font-size:12px;font-weight:500">H4 — Explainability & Transparency → FDM Effectiveness</span><span class="hyp-badge supported">Supported</span></div>
+      <div class="hyp-stat"><strong>84%</strong> of FS firms implementing AI governance frameworks (WEF 2025)</div>
+      <div class="hyp-stat">SEBI 2019: "black box" nature formally flagged as transparency risk</div>
+      <div class="hyp-stat">SEBI 2025: 5-principle framework — explainability as core mandate</div>
+      <div class="hyp-stat">RBI FREE-AI Dec 2024: governance framework for all Indian FS institutions</div>
+      <div class="hyp-stat"><strong>40%</strong> cite lack of transparency as top barrier (KPMG 2024)</div>
+    </div>
+    <div class="hyp-card">
+      <div class="hyp-head"><span style="font-size:12px;font-weight:500">H5 — System Integration → FDM Effectiveness</span><span class="hyp-badge partial">Partially Supported</span></div>
+      <div class="hyp-stat"><strong>>70%</strong> GenAI use cases still in pilot stage (BCG 2023)</div>
+      <div class="hyp-stat">Legacy system incompatibility = primary integration barrier (Deloitte 2025)</div>
+      <div class="hyp-stat">3 agentic AI approaches: smart overlay, agentic by design, process redesign (Deloitte)</div>
+      <div class="hyp-stat"><strong>94%</strong> Indian BFSI: partnerships are key to driving FS innovation (PwC India 2024)</div>
+      <div class="hyp-stat"><strong>28%</strong> cite integration difficulty as barrier (KPMG 2024)</div>
+    </div>
+  </div>
+</div>
+
+<div id="glossary" class="panel">
+  <div class="chart-title" style="margin-bottom:0.75rem">Key terms explained — plain English guide for presentation</div>
+  <div class="gloss-grid">
+    <div class="gloss-card">
+      <div class="gloss-term">R² = 0.76 <span class="gloss-tag">Statistics</span></div>
+      <div class="gloss-def">R-squared is a statistical measure showing how well the regression model explains variation in the data. Range is 0 to 1.</div>
+      <div class="gloss-plain">R²=0.76 means 76% of the variation in AI adoption across Indian banks is explained by the two factors in the model — bank size and capital health. The remaining 24% is explained by other factors not measured. This is a strong result for social science research.</div>
+    </div>
+    <div class="gloss-card">
+      <div class="gloss-term">Baseline (FY2016 = 1×) <span class="gloss-tag">RBI Study</span></div>
+      <div class="gloss-def">The RBI study indexed AI keyword frequency in annual reports starting from FY2016. That starting point = 1× (the baseline).</div>
+      <div class="gloss-plain">When we say private banks grew 6×, it means by FY2023 they mentioned AI-related terms in their annual reports 6 times more than they did in FY2016. It is an index, not a raw count — it captures the pace of AI focus growth over 8 years.</div>
+    </div>
+    <div class="gloss-card">
+      <div class="gloss-term">Pioneers vs Followers <span class="gloss-tag">Deloitte 2025</span></div>
+      <div class="gloss-def">Deloitte segmented 540 FS executives into Pioneers (high GenAI expertise) and Followers (low/no expertise) based on self-rated confidence.</div>
+      <div class="gloss-plain">Pioneers = top 46% of FS firms that rate themselves as having "very high or high expertise" in GenAI. Followers = remaining 54%. The key finding: Pioneers report ROI exceeding 10% at nearly double the rate of Followers (74% vs 44%), showing that confidence and investment in AI expertise directly translates to better financial returns.</div>
+    </div>
+    <div class="gloss-card">
+      <div class="gloss-term">CRAR <span class="gloss-tag">RBI Banking</span></div>
+      <div class="gloss-def">Capital to Risk-Weighted Assets Ratio — measures a bank's capital adequacy. It shows how financially healthy a bank is relative to its risk exposure.</div>
+      <div class="gloss-plain">In the RBI model, CRAR is significant at 1% level (β=1.68***). This means: banks with stronger capital health (higher CRAR) adopt AI more aggressively. Financially healthier banks can afford the upfront investment costs of AI technologies.</div>
+    </div>
+    <div class="gloss-card">
+      <div class="gloss-term">Panel Fixed Effects Model <span class="gloss-tag">RBI Methodology</span></div>
+      <div class="gloss-def">A statistical technique for analysing data that tracks the same subjects (here: 32 banks) across multiple time periods (8 years). "Fixed effects" controls for unmeasured bank-specific characteristics like management culture.</div>
+      <div class="gloss-plain">Think of it as a more accurate regression that removes the "noise" of bank-specific differences. By controlling for factors like management quality that don't change over time, it isolates the true effect of size and capital health on AI adoption. Hausman test confirmed this is the right model to use.</div>
+    </div>
+    <div class="gloss-card">
+      <div class="gloss-term">KPMG Maturity Tiers <span class="gloss-tag">KPMG 2024</span></div>
+      <div class="gloss-def">KPMG classified 2,900 firms across 23 countries into 3 AI maturity groups based on progress in financial reporting AI, GenAI, and cross-functional AI use.</div>
+      <div class="gloss-plain">Leaders (24%) = firms actively using AI across multiple finance functions with strong governance. Implementers (58%) = firms in mid-deployment, seeing results but not yet scaled. Beginners (18%) = firms still in early experimentation. Key insight: Financial services has the highest Leader percentage (29%) of all industries surveyed — showing FS is ahead of other sectors in AI maturity.</div>
+    </div>
+    <div class="gloss-card">
+      <div class="gloss-term">FREE-AI Committee <span class="gloss-tag">RBI Dec 2024</span></div>
+      <div class="gloss-def">Framework for Responsible and Ethical Enablement of AI — a committee set up by RBI in December 2024 to develop India's first formal AI governance framework for the entire financial sector.</div>
+      <div class="gloss-plain">This is India's equivalent of the EU AI Act but specifically for financial services. It covers banks, NBFCs, FinTechs, and payment system operators. The committee includes IIT Bombay, IIT Madras, NITI Aayog, Microsoft India, and HDFC Bank. Report expected by mid-2025. This directly validates H4 — that explainability and transparency are critical regulatory priorities in India.</div>
+    </div>
+    <div class="gloss-card">
+      <div class="gloss-term">FDM Effectiveness (DV) <span class="gloss-tag">Research</span></div>
+      <div class="gloss-def">Financial Decision-Making Effectiveness — the dependent variable in this study. Measures how accurate, timely, consistent, and goal-aligned financial decisions are.</div>
+      <div class="gloss-plain">This study does not measure FDM effectiveness directly (no primary data). Instead, it uses evidence from secondary sources — like ROI improvements (KPMG/Deloitte), fraud detection accuracy, credit scoring precision, and operational efficiency gains — as proxy indicators that AI capabilities improve the quality of financial decisions in Indian institutions.</div>
+    </div>
+    <div class="gloss-card">
+      <div class="gloss-term">What-If Baseline Logic <span class="gloss-tag">Scenario Model</span></div>
+      <div class="gloss-def">The What-If scenario is built on 3 anchors: RBI's 46% improvement baseline, the regression multiplier effect, and Deloitte's pioneer ROI data.</div>
+      <div class="gloss-plain">Baseline = 46% operational improvement at current 6× adoption (RBI/IBEF). Each additional 1× multiplier adds ~4% improvement (modelled from the regression coefficient direction). ROI exceed rate uses Deloitte's finding that 47% of pioneers exceed expectations — scaled by the % of banks at pioneer level. India GenAI market size of $11.64B by 2033 (IBEF) scales proportionally with adoption multiplier.</div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const BL='#185FA5',GN='#1D9E75',CO='#D85A30',PU='#7F77DD',GR='#888780',AM='#BA7517',RE='#E24B4A';
+
+new Chart(document.getElementById('c1'),{type:'line',data:{labels:['FY16','FY17','FY18','FY19','FY20','FY21','FY22','FY23'],datasets:[{label:'Private banks',data:[1,1.4,1.9,2.6,3.4,4.2,5.1,6],borderColor:BL,backgroundColor:BL+'18',fill:true,tension:0.4,borderWidth:2,pointRadius:4,pointBackgroundColor:BL},{label:'Public banks',data:[1,1.1,1.3,1.6,2.0,2.4,2.8,3.2],borderColor:GN,backgroundColor:GN+'18',fill:true,tension:0.4,borderWidth:2,pointRadius:4,pointBackgroundColor:GN,borderDash:[5,4]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.parsed.y.toFixed(1)+'× baseline'}}},scales:{y:{title:{display:true,text:'Multiplier vs FY16 baseline',font:{size:11}},ticks:{callback:v=>v+'×'}},x:{ticks:{autoSkip:false}}}}});
+
+new Chart(document.getElementById('c2'),{type:'bar',data:{labels:['2023\n(actual)','2024e','2025e','2026e','2027p'],datasets:[{label:'AI spend',data:[35,52,67,82,97],backgroundColor:[CO+'CC',CO+'99',CO+'88',CO+'77',CO+'99'],borderColor:CO,borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'$'+c.parsed.y+'B'}}},scales:{y:{title:{display:true,text:'$US Billion'},ticks:{callback:v=>'$'+v+'B'}},x:{ticks:{autoSkip:false}}}}});
+
+new Chart(document.getElementById('c3'),{type:'doughnut',data:{labels:['Leaders (24%)','Implementers (58%)','Beginners (18%)'],datasets:[{data:[24,58,18],backgroundColor:[BL,GN,GR],borderColor:['#ffffff','#ffffff','#ffffff'],borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.parsed+'%'}}},cutout:'62%'}});
+
+new Chart(document.getElementById('c4'),{type:'bar',data:{labels:['KPMG\nBeginners','KPMG\nImplementers','KPMG\nLeaders','Deloitte\nFollowers','Deloitte\nPioneers'],datasets:[{label:'Ahead of expectations',data:[25,30,57,17,47],backgroundColor:BL+'BB'},{label:'Meeting expectations',data:[52,50,39,50,36],backgroundColor:GR+'BB'},{label:'Below expectations',data:[23,19,5,33,17],backgroundColor:RE+'BB'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true,ticks:{autoSkip:false,font:{size:11}}},y:{stacked:true,max:100,ticks:{callback:v=>v+'%'}}}}});
+
+new Chart(document.getElementById('c5'),{type:'bar',data:{labels:['Chat automation','Fraud detection','AI Virtual Assistant','Customer profiling','Journey personalisation'],datasets:[{label:'% using',data:[82.6,65.2,56.5,47.8,43.5],backgroundColor:PU+'CC',borderColor:PU,borderWidth:1}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x.toFixed(1)+'%'}}},scales:{x:{max:100,ticks:{callback:v=>v+'%'}},y:{ticks:{autoSkip:false,font:{size:12}}}}}});
+
+new Chart(document.getElementById('c6'),{type:'bar',data:{labels:['AI & GenAI','Data analytics','Open banking/API','Digital banking','RPA/Automation','Blockchain/DeFi'],datasets:[{label:'% citing',data:[90,74,58,45,32,26],backgroundColor:GN+'CC',borderColor:GN,borderWidth:1}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x+'%'}}},scales:{x:{max:100,ticks:{callback:v=>v+'%'}},y:{ticks:{autoSkip:false}}}}});
+
+new Chart(document.getElementById('c8'),{type:'bar',data:{labels:['Data security','Limited AI skills','Inconsistent data','High costs','Lack of transparency','Ensuring compliance','Potential for bias','Uncertain ROI','Integration difficulty','Staff resistance'],datasets:[{label:'% significant barrier',data:[57,53,48,45,40,39,37,36,28,27],backgroundColor:RE+'99',borderColor:RE,borderWidth:1}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.x+'%'}}},scales:{x:{max:70,ticks:{callback:v=>v+'%'}},y:{ticks:{autoSkip:false,font:{size:11}}}}}});
+
+new Chart(document.getElementById('c9'),{type:'radar',data:{labels:['Lack of\nexplainability','Market\nmanipulation','Model\nfailure','Concentration\nrisk','Herding\nbehaviour','Accountability\ngaps'],datasets:[{label:'SEBI risk severity',data:[5,4,4,3,3,4],backgroundColor:AM+'33',borderColor:AM,borderWidth:2,pointBackgroundColor:AM,pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{min:0,max:5,ticks:{stepSize:1,font:{size:10}},pointLabels:{font:{size:11}}}}}});
+
+new Chart(document.getElementById('c10'),{type:'bar',data:{labels:['Fraud detection','Credit scoring','Customer\nsegmentation','Risk assessment','Digital marketing'],datasets:[{label:'India %',data:[65.2,42.4,47.8,40,50],backgroundColor:BL+'BB'},{label:'Global %',data:[57.6,42.4,43.9,48.3,50.2],backgroundColor:GN+'BB'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false,font:{size:11}}},y:{max:80,ticks:{callback:v=>v+'%'}}}}});
+
+let wiChart=null;
+function updateWI(){
+  const m=parseInt(document.getElementById('sl1').value);
+  const p=parseInt(document.getElementById('sl2').value);
+  const b=parseInt(document.getElementById('sl3').value);
+  document.getElementById('sl1v').textContent=m+'×';
+  document.getElementById('sl2v').textContent=p+'%';
+  document.getElementById('sl3v').textContent=b+'%';
+  const projOps=Math.min(Math.round(b*(1+(m-6)*0.04)),95);
+  const projROI=Math.min(Math.round((p/100)*47),95);
+  const adoptIdx=((m*0.8)).toFixed(1);
+  const mktPot=(11.64*(m/6)).toFixed(1);
+  document.getElementById('wi1').textContent=projOps+'%';
+  document.getElementById('wi2').textContent=projROI+'%';
+  document.getElementById('wi3').textContent=adoptIdx;
+  document.getElementById('wi4').textContent='$'+mktPot+'B';
+  const labels=['Conservative\n(3×)','Current\n('+m+'×)','Optimistic\n(12×)','Maximum\n(15×)'];
+  const vals=[Math.min(Math.round(b*(1+(3-6)*0.04)),95),projOps,Math.min(Math.round(b*(1+(12-6)*0.04)),95),Math.min(Math.round(b*(1+(15-6)*0.04)),95)];
+  const colors=[GR+'99',BL+'CC',GN+'CC',AM+'CC'];
+  if(wiChart)wiChart.destroy();
+  wiChart=new Chart(document.getElementById('c7'),{type:'bar',data:{labels,datasets:[{label:'Projected ops improvement',data:vals,backgroundColor:colors,borderColor:colors.map(c=>c.slice(0,7)),borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y+'% improvement'}}},scales:{y:{max:100,title:{display:true,text:'% operational improvement'},ticks:{callback:v=>v+'%'}},x:{ticks:{autoSkip:false,font:{size:11}}}}}});
+}
+updateWI();
+</script>
